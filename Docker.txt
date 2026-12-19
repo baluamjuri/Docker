@@ -1,0 +1,55 @@
+Docker lets you:
+👉 Package your Spring Boot app + dependencies into a container
+👉 Run it anywhere (same behavior everywhere)
+
+| Concept    | Meaning                     |
+| ---------- | --------------------------- |
+| Image      | Blueprint of app            |
+| Container  | lightweight, portable package that contains an application and everything it needs to run           |
+| Dockerfile | Instructions to build image |
+
+Sample docker file:
+====================
+FROM openjdk:17-jdk-slim
+WORKDIR /app
+COPY target/your-app.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+
+Docker = container
+Kubernetes = orchestration
+AKS = managed Kubernetes on cloud
+
+A Pod is a running instance of one or more containers in Kubernetes
+It usually contains:
+1 container (your Spring Boot app)
+Sometimes multiple containers (sidecars)
+
+
+Deployment (manages Pods):
+Deployment is used to manage and maintain a desired number of Pod replicas
+Ensures:
+	Desired number of Pods are running
+	Auto-healing (if pod crashes → recreate)
+	Rolling updates
+	
+Service (exposes Pods):
+Service exposes Pods and provides a stable network endpoint to access them
+
+Types of Services:
+	ClusterIP:  is the default service type and is used for internal communication between services within the Kubernetes cluster
+	NodePort: exposes the service on each node’s IP at a static port, allowing external access using NodeIP:Port
+		Often used for:
+			Testing
+			Or internally before LoadBalancer/Ingress
+	LoadBalancer: exposes the service externally by provisioning a cloud load balancer and assigning a public IP, allowing external clients to access the application ( We use certificates for security but usually handled via Ingress, API gateway, not directly in service)
+	
+“In real-world production, we usually use Ingress instead of LoadBalancer for better routing and SSL handling”
+
+Ingress:
+Ingress is a Kubernetes resource that manages external HTTP/HTTPS access to services. It provides routing based on paths or hostnames and acts as a single entry point, usually implemented using an Ingress Controller like NGINX
+	Path-based routing
+	SSL termination - Handles HTTPS centrally
+	Single entry point - One endpoint for all services
+	
+“In our Azure Kubernetes Service environment, we use Ingress with an Ingress Controller(traefik) to route external traffic to internal microservices. Helm charts are used to configure routing rules, hostnames, and TLS settings.”
